@@ -34,3 +34,15 @@ backend/build/
 # IDE files
 .idea/
 .vscode/
+
+# Windows system files
+desktop.ini
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IDE files
+.idea/
+.vscode/
