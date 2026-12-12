@@ -1,74 +1,163 @@
-# Smart\_Nudging: Closed-Loop Nudge Optimisation
+# Smart Nudging
 
-Software prototype for the paper *"A Closed-Loop Machine Learning Framework for Dynamic Choice Architecture: Self-Correcting Nudges to Reduce Carbon Footprint and Plate Waste in Institutional Dining."*
+### A closed-loop machine learning prototype for sustainable institutional dining
 
-**All results produced by this prototype are simulated, not real-world findings.**
+Smart Nudging is a research-oriented software prototype that explores how adaptive food-placement nudges could help reduce plate waste and the carbon footprint of institutional dining.
 
-## Current status: M0 complete
+The project is based on the research paper **“A Closed-Loop Machine Learning Framework for Dynamic Choice Architecture: Self-Correcting Nudges to Reduce Carbon Footprint and Plate Waste in Institutional Dining.”** The idea is to use dining context, menu information and observed meal outcomes to evaluate alternative food-display layouts and inform future recommendations.
 
-M0 fixes the shared definitions every later milestone builds on:
+> **Research status:** This repository is an evolving prototype. The currently documented completed milestone is **M0: configuration, feature definitions and API contract validation**. Simulator-generated outcomes are synthetic; they are not measurements from a real dining facility or evidence of real-world impact.
 
-|Path|What it is|
-|-|-|
-|`config/experiment\_config.v1.json`|Every numeric setting (λ, β, thresholds, windows, seeds). Immutable once used; changes create v2.|
-|`contracts/feature\_schema.v1.json`|The 16-dimensional φ in fixed order (10 context + 6 action features), with definitions of D and M.|
-|`contracts/schemas/`|JSON Schemas for the config and the five service endpoints.|
-|`contracts/samples/`|One worked example per endpoint (plus a rollback case and both reference-fit outcomes).|
-|`tools/validate\_contracts.py`|Schema validation plus cross-field rules a schema can't express.|
-|`python/tests/test\_contracts.py`|24 tests, including 20 that feed deliberately broken payloads and check they're rejected.|
+---
 
-## Setup
+## Project overview
 
-Requires Python 3.10+.
+The system is designed around a feedback loop:
+
+1. **Describe the meal:** provide meal context, attendance information and menu items.
+2. **Consider layout alternatives:** represent possible food-placement arrangements as candidate layouts.
+3. **Evaluate outcomes:** assess observations such as food waste and carbon-related metrics against the experiment's rules.
+4. **Apply safeguards:** validate inputs, enforce policy constraints and check safety conditions.
+5. **Inform future recommendations:** use the evaluated information as part of an adaptive decision process.
+
+This is the intended system workflow. The current completed milestone focuses on defining and validating the shared configuration and data contracts needed by the later components.
+
+## What is implemented
+
+The M0 foundation currently includes:
+
+- **Versioned experiment configuration** in `config/experiment_config.v1.json`.
+- **A fixed 16-feature schema** in `contracts/feature_schema.v1.json`, defining the context and action features used by the prototype.
+- **JSON Schema contracts** for the configuration and five service operations: recommendation, evaluation, reference fitting, forecasting and outcome simulation.
+- **Sample request/response payloads** in `contracts/samples/` to demonstrate valid contract examples and safety cases.
+- **A contract validator** in `tools/validate_contracts.py`. It checks both JSON structure and additional rules that require semantic validation.
+- **A Python test suite** in `python/tests/` covering valid examples and deliberately invalid payloads. The current suite contains 24 tests.
+
+The backend, frontend, Python and simulation-related folders provide the wider project structure. Their presence should not be interpreted as meaning that a complete, production-ready end-to-end system has already been deployed.
+
+## Technology stack
+
+| Component | Technologies |
+|---|---|
+| Python and validation | Python 3.10+, JSON Schema, NumPy, scikit-learn |
+| Python API layer | FastAPI, Uvicorn |
+| Backend | Java 17, Spring Boot 3.3.4, Spring Data JPA, PostgreSQL, Flyway |
+| Frontend | React 18, Vite 5 |
+| Contracts and configuration | JSON Schema, versioned JSON configuration |
+
+## Repository structure
+
+```text
+Smart_Nudging/
+│
+├── backend/                 # Java / Spring Boot backend
+├── config/                  # Versioned experiment configuration
+├── contracts/               # Feature schema, JSON Schemas and sample payloads
+├── frontend/                # React + Vite frontend
+├── python/                  # Python components and tests
+│   └── tests/                # Contract validation tests
+├── results/                 # Project result files and artifacts
+├── samples/                 # Sample project resources
+├── tools/                   # Validation and development utilities
+│
+├── .gitignore
+├── README.md
+└── Smart_Nudging_Paper.pdf  # Research paper associated with the project
+```
+
+## Getting started: Python validation
+
+The following steps set up the Python environment and run the contract checks from the repository root.
+
+### 1. Clone the repository
 
 ```bash
-cd sustainable-dining
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\\Scripts\\activate
+git clone https://github.com/Bilal-Maistry/Smart_Nudging.git
+cd Smart_Nudging
+```
+
+### 2. Create and activate a virtual environment
+
+**Windows PowerShell:**
+
+```powershell
+py -3.10 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+**Windows Command Prompt:**
+
+```cmd
+py -3.10 -m venv .venv
+.venv\Scripts\activate.bat
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install Python dependencies
+
+```bash
+python -m pip install --upgrade pip
 pip install -r python/requirements.txt
 ```
 
-## Verify
+### 4. Validate the experiment configuration and contracts
 
 ```bash
-python tools/validate\_contracts.py                     # should end with "All contracts valid."
-python -m unittest discover -s python/tests -v         # should report 24 tests, OK
+python tools/validate_contracts.py
 ```
 
-## Repository layout
+A successful validation ends with:
 
-```
-config/            experiment configuration (single source of truth for parameters)
-contracts/         feature schema, JSON Schemas, sample payloads
-tools/             contract validator
-python/
-  core/            M1: policies, dedup, D/M, context, reference, reward, safety, learners (pure, no I/O)
-  simulator/       M2: synthetic mess and scenarios (ground truth lives here only)
-  eval\_harness/    M3: batch evaluation of all strategies
-  ml\_service/      M5: FastAPI wrapper over core; must never import simulator
-  tests/
-backend/           M6: Java 17 / Spring Boot / PostgreSQL (only writer to the database)
-frontend/          M8: React dashboard
+```text
+All contracts valid.
 ```
 
-## Conventions fixed in M0
+### 5. Run the contract tests
 
-* **Layout hash:** `sha256(",".join(ordering))`, where `ordering` lists eligible menu-item ids from most to least visible slot. Two policies with the same hash are the same layout.
-* **D** = −Σ (vᵢᵃ − vᵢ⁰)·cᵢ and **M** = ½ Σ |vᵢᵃ − vᵢ⁰|, over eligible items. Both are exactly 0 for the P0 layout.
-* **Units:** carbon in kg CO₂e, mass in grams; per-attendee metrics divide by **actual** attendance; context features use **expected** attendance only.
-* **Per-dish waste** is `null` unless genuinely measured. It is never estimated from the mixed bin.
-* **Simulator output** has exactly the shape of a manual observation (`additionalProperties: false`), so ground truth cannot cross into the app.
-* **P0** can never be put in cooldown, and a P0-only deployment can raise an alert but never a rollback.
+```bash
+python -m unittest discover -s python/tests -v
+```
 
-## Provisional values to sensitivity-test
+The current test suite is expected to report **24 tests** passing.
 
-These are engineering choices, not values from the paper: λ\_W = 1, β = 1, waste thresholds (3σ spike, 2σ/√3 sustained), uptake thresholds (20% / 10%), cooldown of 3 occurrences, exposure window of 9 meals, category shrinkage k = 2.
+## Frontend
 
-## Scenarios
+The frontend is built with React and Vite. To install its dependencies and start the development server:
 
-Seven simulator scenarios: `NO\_PLACEMENT\_EFFECT`, `SUCCESSFUL\_NUDGING`, `FAILED\_SUBSTITUTION`, `NUDGE\_FATIGUE`, `CHANGING\_PREFERENCES`, `CONTEXT\_DEPENDENT` (the best policy differs by meal type), and `AVOIDANCE\_STRESS` (strong nudging reduces uptake).
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-## Next: M1
+Use the local address printed by Vite in your terminal to open the development application.
 
-Implement `python/core` against these contracts, with unit tests for policy mapping, deduplication, D/M, reward monotonicity, rollback and cooldown semantics, and feature leakage.
+## Backend
 
+The backend uses Java 17, Spring Boot and PostgreSQL. Configure the required database connection for your local environment before attempting to run it. Keep credentials in local environment settings or an untracked secrets file; do not commit passwords, tokens or private connection strings.
+
+## Research paper and simulation note
+
+The research paper associated with this prototype is included in [`Smart_Nudging_Paper.pdf`](Smart_Nudging_Paper.pdf).
+
+Any results generated by the simulator are **synthetic experimental outputs**. They should be clearly distinguished from measurements collected in a real institutional dining environment.
+
+## Current development status
+
+- **M0 — Foundation:** experiment configuration, feature schema, API contracts, sample payloads, validator and contract tests.
+- **Further milestones:** implementation and integration of the adaptive decision logic, simulation/evaluation components, backend services and frontend dashboard.
+
+The repository will evolve as these components are implemented and tested.
+
+---
+
+## Author
+
+**Bilal Maistry**  
+GitHub: [@Bilal-Maistry](https://github.com/Bilal-Maistry)
