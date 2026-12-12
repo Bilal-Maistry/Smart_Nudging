@@ -1,0 +1,25 @@
+{
+  "_note": "Truncated to one baseline meal for readability; a real call sends all 42. The response shows the rejection branch: a dish seen only once at lunch during the baseline.",
+  "request": {
+    "config": "@config",
+    "baseline_meals": [
+      {
+        "meal": {
+          "id": "11111111-1111-4111-8111-000000000201",
+          "meal_type": "LUNCH",
+          "date": "2026-09-02",
+          "expected_attendance": 840,
+          "enrolled": 1000
+        },
+        "menu_items": "@fixtures.menu_items",
+        "observation": "@fixtures.observation"
+      }
+    ]
+  },
+  "response": {
+    "status": "REJECTED_INSUFFICIENT_COVERAGE",
+    "missing_coverage": [
+      { "dish_id": "33333333-3333-4333-8333-000000000002", "meal_type": "LUNCH", "appearances": 1, "required": 2 }
+    ]
+  }
+}

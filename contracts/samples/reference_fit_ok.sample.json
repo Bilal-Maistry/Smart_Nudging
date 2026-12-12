@@ -1,0 +1,24 @@
+{
+  "_note": "Successful fit branch (request truncated to one meal).",
+  "schema": "reference_fit",
+  "request": {
+    "config": "@config",
+    "baseline_meals": [
+      {
+        "meal": {
+          "id": "11111111-1111-4111-8111-000000000201",
+          "meal_type": "LUNCH",
+          "date": "2026-09-02",
+          "expected_attendance": 840,
+          "enrolled": 1000
+        },
+        "menu_items": "@fixtures.menu_items",
+        "observation": "@fixtures.observation"
+      }
+    ]
+  },
+  "response": {
+    "status": "FITTED",
+    "reference_model": "@fixtures.reference_model"
+  }
+}

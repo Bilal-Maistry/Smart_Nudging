@@ -1,0 +1,52 @@
+{
+  "_note": "Waste spike after the P2/P3 layout: log waste 5.163 > mu + 3*sigma = 5.08, so WASTE_SPIKE fires, P2 and P3 go into cooldown for lunch, and the next lunch is forced to P0. The bad reward is still recorded and still updates the learner.",
+  "schema": "evaluate",
+  "request": {
+    "config": "@config",
+    "meal": "@fixtures.meal",
+    "menu_items": "@fixtures.menu_items",
+    "deployed_candidate": {
+      "ordering_hash": "1e712562827556024142bbee50a2d64d33b6a07bb1c26cd724829efb10cbd0e8",
+      "generating_labels": ["P2", "P3"],
+      "phi": [1, 1, 0, 0, 0.82, 1.0, 0.4737, 0.6579, 0.55, 0.21, 0.5263, 0.277, 0.8, 0.5263, 0, 0.1105]
+    },
+    "observation": {
+      "actual_attendance": 806,
+      "aggregate_waste_g": 140000,
+      "item_outcomes": [
+        { "menu_item_id": "22222222-2222-4222-8222-000000000001", "portions_taken": 290,  "waste_g": null },
+        { "menu_item_id": "22222222-2222-4222-8222-000000000002", "portions_taken": 210,  "waste_g": null },
+        { "menu_item_id": "22222222-2222-4222-8222-000000000003", "portions_taken": 300,  "waste_g": null },
+        { "menu_item_id": "22222222-2222-4222-8222-000000000004", "portions_taken": 760,  "waste_g": null },
+        { "menu_item_id": "22222222-2222-4222-8222-000000000005", "portions_taken": 1500, "waste_g": null }
+      ]
+    },
+    "reference_model": "@fixtures.reference_model",
+    "same_type_history": [
+      { "meal_id": "11111111-1111-4111-8111-000000000098", "log_waste": 4.79, "eligible_uptake": 0.97, "uptake_ref": 0.98, "deployed_labels": ["P0", "P1"] },
+      { "meal_id": "11111111-1111-4111-8111-000000000099", "log_waste": 4.83, "eligible_uptake": 0.95, "uptake_ref": 0.97, "deployed_labels": ["P2", "P3"] }
+    ]
+  },
+  "response": {
+    "eval_status": "OK",
+    "metrics": {
+      "carbon_per_attendee": 1.4553,
+      "waste_g_per_attendee": 173.697,
+      "log_waste": 5.1631,
+      "eligible_uptake": 0.9926,
+      "total_portions_per_attendee": 3.7965,
+      "c_ref": 1.52,
+      "w_ref": 118.0,
+      "uptake_ref": 0.98,
+      "z_c": 0.5879,
+      "z_w": 3.9783,
+      "reward_unclipped": -3.3904,
+      "reward": -3.0
+    },
+    "safety_events": [
+      { "rule": "WASTE_SPIKE", "observed_value": 5.1631, "threshold": 5.08, "action": "ROLLBACK", "cooldown_labels": ["P2", "P3"] }
+    ],
+    "force_p0_next": true,
+    "learner_update": true
+  }
+}

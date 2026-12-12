@@ -1,0 +1,36 @@
+.venv/
+__pycache__/
+*.pyc
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Node dependencies
+node_modules/
+frontend/node_modules/
+
+# Build directories
+frontend/dist/
+frontend/build/
+backend/target/
+backend/build/
+.gradle/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Credentials and private keys
+*.pem
+*.key
+
+# IDE files
+.idea/
+.vscode/

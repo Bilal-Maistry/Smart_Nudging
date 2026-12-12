@@ -1,0 +1,16 @@
+{
+  "_note": "The response is a plain observation. Adding any extra field (e.g. latent preferences) makes it fail validation.",
+  "request": {
+    "seed": 100,
+    "scenario": "FAILED_SUBSTITUTION",
+    "meal_index": 136,
+    "meal": "@fixtures.meal",
+    "menu_items": "@fixtures.menu_items",
+    "deployed_ordering": [
+      "22222222-2222-4222-8222-000000000003",
+      "22222222-2222-4222-8222-000000000002",
+      "22222222-2222-4222-8222-000000000001"
+    ]
+  },
+  "response": "@fixtures.observation"
+}

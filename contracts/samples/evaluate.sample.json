@@ -1,0 +1,39 @@
+{
+  "_note": "Normal outcome after deploying the P2/P3 layout: carbon below reference, waste slightly above, no safety rule fires.",
+  "request": {
+    "config": "@config",
+    "meal": "@fixtures.meal",
+    "menu_items": "@fixtures.menu_items",
+    "deployed_candidate": {
+      "ordering_hash": "1e712562827556024142bbee50a2d64d33b6a07bb1c26cd724829efb10cbd0e8",
+      "generating_labels": ["P2", "P3"],
+      "phi": [1, 1, 0, 0, 0.82, 1.0, 0.4737, 0.6579, 0.55, 0.21, 0.5263, 0.277, 0.8, 0.5263, 0, 0.1105]
+    },
+    "observation": "@fixtures.observation",
+    "reference_model": "@fixtures.reference_model",
+    "same_type_history": [
+      { "meal_id": "11111111-1111-4111-8111-000000000098", "log_waste": 4.79, "eligible_uptake": 0.97, "uptake_ref": 0.98, "deployed_labels": ["P0", "P1"] },
+      { "meal_id": "11111111-1111-4111-8111-000000000099", "log_waste": 4.83, "eligible_uptake": 0.95, "uptake_ref": 0.97, "deployed_labels": ["P2", "P3"] }
+    ]
+  },
+  "response": {
+    "eval_status": "OK",
+    "metrics": {
+      "carbon_per_attendee": 1.4553,
+      "waste_g_per_attendee": 120.596,
+      "log_waste": 4.8007,
+      "eligible_uptake": 0.9926,
+      "total_portions_per_attendee": 3.7965,
+      "c_ref": 1.52,
+      "w_ref": 118.0,
+      "uptake_ref": 0.98,
+      "z_c": 0.5879,
+      "z_w": 0.1854,
+      "reward_unclipped": 0.4025,
+      "reward": 0.4025
+    },
+    "safety_events": [],
+    "force_p0_next": false,
+    "learner_update": true
+  }
+}
